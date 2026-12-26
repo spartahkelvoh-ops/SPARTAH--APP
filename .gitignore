@@ -1,0 +1,7 @@
+.env
+.env.local
+.env.production
+private.key
+key.pem
+secrets/
+node_modules/
