@@ -77,7 +77,18 @@ button{width:100%;padding:14px;margin-top:10px;background:#00ff88;color:#000;fon
 <div id="history"></div>
 <button onclick="reportScam()">REPORT SCAM</button>
 <div id="reportResult" class="reason"></div>
-</div><script>
+<h3>📧 Email Checker</h3>
+<textarea id="emailText" placeholder="Paste email address"></textarea>
+<button onclick="checkEmail()">CHECK EMAIL</button>
+<div id="emailResult"></div>
+<div id="emailReason"></div>
+<h3>💼 Job Checker</h3>
+<textarea id="jobText" placeholder="Paste job advert"></textarea>
+<button onclick="checkJob()">CHECK JOB</button>
+<div id="jobResult"></div>
+<div id="jobReason"></div>
+<button onclick="shareReport()">SHARE REPORT</button>
+<button onclick="clearHistory()">CLEAR HISTORY</button></div><script>
 function saveHistory(x){
 let h=localStorage.getItem('spartahHistory')||'';
 h=x+'<br>'+h;
@@ -188,10 +199,6 @@ document.getElementById('msgResult').innerText=result+' ('+score+'/10)';
 document.getElementById('msgReason').innerText=reasons.length?reasons.join(' - '):'No scam signs. Still verify sender.';
 saveHistory('MSG '+score+': '+t.slice(0,60));
 }
-
-</script>
-</body>
-</html>
 function checkLink(){
 let t=document.getElementById('linkText').value.trim().toLowerCase();
 let score=0;let reasons=[];
