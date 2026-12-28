@@ -316,6 +316,28 @@ function loadHistory(){
 let box=document.getElementById('historyBox');
 if(box)box.innerText=localStorage.getItem('spartahHistory')||'No checks yet';
 }
-window.onload=function(){loadHistory();};</script>
+window.onload=function(){loadHistory();};function checkVoice(){
+let t=document.getElementById('voiceText').value.trim().toLowerCase();
+let score=0;let reasons=[];
+function hit(words,points,reason){
+for(let w of words){if(t.includes(w)){score+=points;reasons.push(reason);break;}}
+}
+if(!t){document.getElementById('voiceResult').innerText='TYPE WHAT CALLER SAID FIRST';return;}
+hit(['safaricom','mpesa','m-pesa','bank','equity','kcb'],1,'1 Claiming official company');
+hit(['pin','otp','code','password','namba ya siri'],3,'2 Asking PIN or OTP');
+hit(['tuma pesa','send money','reverse','rudisha'],3,'3 Send or reverse money');
+hit(['account blocked','akaunti imefungwa','suspended','imefungwa'],2,'4 Account blocked threat');
+hit(['haraka','urgent','sasa hivi','immediately'],1,'5 Pressure hurry');
+hit(['umeshinda','you have won','zawadi','prize'],2,'6 Prize bait');
+hit(['usimwambie','dont tell','secret','siri'],2,'7 Keep secret');
+hit(['loan','mkopo','approved'],1,'8 Loan bait');
+hit(['police','mahakama','court','arrest'],2,'9 Police threat');
+hit(['confirm jina','confirm name','id number'],1,'10 Fishing personal info');
+if(score>10)score=10;
+let result=score>=6?'🔴 DANGER CALL: HANG UP':score>=3?'🟠 SUSPICIOUS CALL':'🟢 CALL SOUNDS NORMAL';
+document.getElementById('voiceResult').innerText=result+' ('+score+'/10)';
+document.getElementById('voiceReason').innerText=reasons.length?reasons.join(' - '):'No danger signs. Still call official number yourself.';
+saveHistory('VOICE '+score+': '+t.slice(0,60));
+  }</script>
 </body>
 </html>
