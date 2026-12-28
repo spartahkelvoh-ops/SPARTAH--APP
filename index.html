@@ -192,3 +192,35 @@ saveHistory('MSG '+score+': '+t.slice(0,60));
 </script>
 </body>
 </html>
+function checkLink(){
+let t=document.getElementById('linkText').value.trim().toLowerCase();
+let score=0;let reasons=[];
+function hit(words,points,reason){
+for(let w of words){if(t.includes(w)){score+=points;reasons.push(reason);break;}}
+}
+if(!t){document.getElementById('linkResult').innerText='PASTE LINK FIRST';return;}
+if(!t.startsWith('https://')){score+=2;reasons.push('1 Not https');}
+hit(['.xyz','.top','.click','.buzz','.site','.online'],3,'2 Suspicious ending');
+hit(['bit.ly','tinyurl','t.co','shorturl'],2,'3 Short link hides site');
+hit(['mpesa','m-pesa','safaricom','equity','kcb','absa'],2,'4 Impersonating company');
+hit(['free','win','prize','zawadi','bonus','gift'],2,'5 Free prize bait');
+hit(['login','verify','confirm','update','secure-account'],2,'6 Fake login page');
+hit(['-login','-verify','-secure','-update'],2,'7 Dash trick in name');
+hit(['safaricom-','mpesa-','bank-','gov-'],2,'8 Fake official name');
+hit(['.apk','.exe','.zip','.scr'],3,'9 Dangerous download');
+hit(['whatsapp','facebook','instagram','tiktok'],1,'10 Social name in link');
+if(/\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}/.test(t)){score+=3;reasons.push('11 IP address not name');}
+if((t.match(/-/g)||[]).length>=3){score+=1;reasons.push('12 Many dashes');}
+if((t.match(/\./g)||[]).length>=4){score+=1;reasons.push('13 Too many dots');}
+if(t.includes('@')){score+=3;reasons.push('14 @ hides real site');}
+if(t.length>75){score+=1;reasons.push('15 Very long link');}
+hit(['loan','mkopo','job','ajira','investment','crypto'],1,'16 Money bait');
+hit(['claim','chukua','apply-now','register-now'],1,'17 Claim now');
+if(score>10)score=10;
+let result=score>=6?'🔴 DANGER LINK: DO NOT OPEN':score>=3?'🟠 SUSPICIOUS LINK':'🟢 LINK LOOKS SAFE';
+document.getElementById('linkResult').innerText=result+' ('+score+'/10)';
+document.getElementById('linkReason').innerText=reasons.length?reasons.join(' - '):'No danger signs. Still check spelling of site.';
+saveHistory('LINK '+score+': '+t.slice(0,60));
+}</script>
+</body>
+</html>
