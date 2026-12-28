@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPARTAH AI BLOCK</title>
+<style>
+body{background:#000;color:#fff;font-family:Arial;margin:0;padding:20px}
+h1{color:#00ff88;text-align:center}
+.box{background:#111;border:1px solid #00ff88;border-radius:15px;padding:15px;margin:15px 0}
+textarea,input{width:95%;padding:12px;border-radius:10px;border:1px solid #333;background:#222;color:#fff}
+button{width:100%;padding:14px;margin-top:10px;background:#00ff88;color:#000;font-weight:bold;border:0;border-radius:10px}
+.result{font-size:20px;font-weight:bold;margin-top:12px}
+.reason{color:#ccc;margin-top:6px}
+</style>
+</head>
+<body>
+<h1>🛡️ SPARTAH AI BLOCK</h1>
+<p style="text-align:center">Check before you send money</p>
+<div class="box">
+<h3>1. CHECK MESSAGE</h3>
+<textarea id="msgText" rows="4" placeholder="Paste message here"></textarea>
+<button onclick="checkMsg()">CHECK MESSAGE</button>
+<div id="msgResult" class="result"></div>
+<div id="msgReason" class="reason"></div>
+</div>
+<div class="box">
+<h3>2. CHECK LINK</h3>
+<input id="linkText" placeholder="Paste link here">
+<button onclick="checkLink()">CHECK LINK</button>
+<div id="linkResult" class="result"></div>
+<div id="linkReason" class="reason"></div>
+</div>
+<div class="box">
+<h3>3. CHECK PHOTO / VIDEO</h3>
+<input type="file" id="fileInput" accept="image/_,video/_">
+<button onclick="checkFile()">CHECK FILE</button>
+<div id="fileResult" class="result"></div>
+<div id="fileReason" class="reason"></div>
+</div>
+<div class="box">
+<h3>4. CHECK VOICE</h3>
+<textarea id="voiceText" rows="3" placeholder="Type what voice said"></textarea>
+<button onclick="checkVoice()">CHECK VOICE</button>
+<div id="voiceResult" class="result"></div>
+<div id="voiceReason" class="reason"></div>
+</div>
+<div class="box">
+<h3>5. HISTORY + REPORT</h3>
+<div id="history"></div>
+<button onclick="reportScam()">REPORT SCAM</button>
+<div id="reportResult" class="reason"></div>
+</div>
+<div class="box">
+<h3>2. CHECK LINK</h3>
+<input id="linkText" placeholder="Paste link here">
+<button onclick="checkLink()">CHECK LINK</button>
+<div id="linkResult" class="result"></div>
+<div id="linkReason" class="reason"></div>
+</div>
+<div class="box">
+<h3>3. CHECK PHOTO / VIDEO</h3>
+<input type="file" id="fileInput" accept="image/_,video/_">
+<button onclick="checkFile()">CHECK FILE</button>
+<div id="fileResult" class="result"></div>
+<div id="fileReason" class="reason"></div>
+</div>
+<div class="box">
+<h3>4. CHECK VOICE</h3>
+<textarea id="voiceText" rows="3" placeholder="Type what voice said"></textarea>
+<button onclick="checkVoice()">CHECK VOICE</button>
+<div id="voiceResult" class="result"></div>
+<div id="voiceReason" class="reason"></div>
+</div>
+<div class="box">
+<h3>5. HISTORY + REPORT</h3>
+<div id="history"></div>
+<button onclick="reportScam()">REPORT SCAM</button>
+<div id="reportResult" class="reason"></div>
+</div><script>
+function saveHistory(x){
+let h=localStorage.getItem('spartahHistory')||'';
+h=x+'<br>'+h;
+localStorage.setItem('spartahHistory',h);
+document.getElementById('history').innerHTML=h;
+}
+function checkMsg(){
+let t=document.getElementById('msgText').value.toLowerCase();
+let score=0;let reasons=[];
+function hit(words,points,reason){
+for(let w of words){if(t.includes(w)){score+=points;reasons.push(reason);break;}}
+}
+hit(['haraka','sasa hivi','immediately','urgent'],1,'Urgent pressure');
+hit(['tuma pesa','send money','tuma kwa','lipa'],2,'Money request');
+hit(['umeshinda','you won','zawadi','prize'],2,'Fake prize');
+hit(['pin','otp','password','verification code'],3,'Asking PIN/OTP');
+hit(['http','www.','.xyz','.top','bit.ly'],1,'Link inside');
+hit(['usiseme','keep secret','siri'],2,'Asking secrecy');
+hit(['itafungwa','blocked','suspended','imefungwa'],2,'Threat');
+hit(['safaricom','mpesa','m-pesa','bank'],1,'Impersonation');
+hit(['loan','mkopo','free money'],1,'Too good offer');
+hit(['send now','act now','leo tu'],2,'Send now pressure');
+let result='';
+if(!t.trim()){result='WRITE MESSAGE FIRST';}
+else if(score>=6){result='🔴 DANGER: SCAM LIKELY';}
+else if(score>=3){result='🟠 SUSPICIOUS: BE CAREFUL';}
+else{result='🟢 LOOKS SAFE';}
+document.getElementById('msgResult').innerText=result+' ('+score+'/10)';
+document.getElementById('msgReason').innerText=reasons.join(' - ');
+saveHistory('MSG '+score+': '+t.slice(0,60));
+}function checkLink(){
+let t=document.getElementById('linkText').value.toLowerCase();
+let score=0;let reasons=[];
+if(t.includes('.xyz')||t.includes('.top')||t.includes('.click')){score+=3;reasons.push('Suspicious ending');}
+if(t.includes('bit.ly')||t.includes('tinyurl')){score+=2;reasons.push('Short link hides real site');}
+if(t.includes('mpesa')||t.includes('safaricom')||t.includes('bank')){score+=2;reasons.push('Impersonating company');}
+if(t.includes('free')||t.includes('win')||t.includes('prize')||t.includes('zawadi')){score+=2;reasons.push('Free prize bait');}
+if(!t.startsWith('https://')){score+=1;reasons.push('Not secure https');}
+let result=score>=5?'🔴 DANGER LINK':score>=3?'🟠 SUSPICIOUS LINK':'🟢 LINK LOOKS SAFE';
+document.getElementById('linkResult').innerText=result+' ('+score+'/10)';
+document.getElementById('linkReason').innerText=reasons.join(' - ');
+saveHistory('LINK '+score+': '+t.slice(0,60));
+}
+function checkFile(){
+let f=document.getElementById('fileInput').files[0];
+if(!f){document.getElementById('fileResult').innerText='CHOOSE PHOTO / VIDEO FIRST';return;}
+document.getElementById('fileResult').innerText='🟠 FILE RECEIVED: '+f.name;
+document.getElementById('fileReason').innerText='Deep check coming in next layers. Do not trust screenshot of payment, verify in M-Pesa app.';
+saveHistory('FILE: '+f.name);
+}
+function checkVoice(){
+document.getElementById('voiceText').value=document.getElementById('voiceText').value;
+checkMsgVoice();
+}
+function checkMsgVoice(){
+let t=document.getElementById('voiceText').value.toLowerCase();
+let score=0;
+if(t.includes('tuma')||t.includes('send money'))score+=3;
+if(t.includes('pin')||t.includes('otp'))score+=3;
+if(t.includes('haraka')||t.includes('urgent'))score+=2;
+if(t.includes('safaricom')||t.includes('bank'))score+=2;
+let result=score>=6?'🔴 DANGER VOICE':score>=3?'🟠 SUSPICIOUS VOICE':'🟢 VOICE LOOKS SAFE';
+document.getElementById('voiceResult').innerText=result+' ('+score+'/10)';
+document.getElementById('voiceReason').innerText='Hang up, call official number yourself.';
+saveHistory('VOICE '+score+': '+t.slice(0,60));
+}
+function reportScam(){
+document.getElementById('reportResult').innerText='✅ Reported in SPARTAH history. Also report number to Safaricom 333.';
+}
+document.getElementById('history').innerHTML=localStorage.getItem('spartahHistory')||'No history yet';
+</script>
+</body>
+</html>
