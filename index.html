@@ -244,6 +244,31 @@ let result=score>=6?'🔴 DANGER NUMBER':score>=3?'🟠 SUSPICIOUS NUMBER':'🟢
 document.getElementById('numResult').innerText=result+' ('+score+'/10)';
 document.getElementById('numReason').innerText=reasons.length?reasons.join(' - '):'Format normal. Still verify caller identity, never send PIN.';
 saveHistory('NUMBER '+score+': '+t);
+}function checkEmail(){
+let t=document.getElementById('emailText').value.trim().toLowerCase();
+let score=0;let reasons=[];
+function hit(words,points,reason){
+for(let w of words){if(t.includes(w)){score+=points;reasons.push(reason);break;}}
+}
+if(!t){document.getElementById('emailResult').innerText='ENTER EMAIL FIRST';return;}
+if(!t.includes('@')||!t.includes('.')){score+=3;reasons.push('1 Not valid email format');}
+if((t.match(/@/g)||[]).length!=1){score+=2;reasons.push('2 Wrong @ count');}
+hit(['@gmail.com','@yahoo.com','@hotmail.com','@outlook.com'],0,'');
+if(t.includes('safaricom')&&!t.endsWith('@safaricom.co.ke')){score+=3;reasons.push('3 Fake Safaricom email');}
+if(t.includes('mpesa')&&!t.endsWith('@safaricom.co.ke')){score+=3;reasons.push('4 Fake M-PESA email');}
+hit(['support-','verify-','security-','admin-','official-'],2,'5 Fake support name');
+hit(['.xyz','.top','.click','.buzz','.site'],3,'6 Suspicious ending');
+hit(['free','prize','win','bonus','claim'],2,'7 Prize bait');
+hit(['bank','equity','kcb','absa','ncba'],1,'8 Bank name, verify domain');
+if(/\d{4,}/.test(t)){score+=1;reasons.push('9 Many numbers');}
+if((t.match(/-/g)||[]).length>=2){score+=1;reasons.push('10 Many dashes');}
+if(t.length>50){score+=1;reasons.push('11 Very long email');}
+hit(['login','update','confirm','password'],2,'12 Password trick');
+if(score>10)score=10;
+let result=score>=6?'🔴 DANGER EMAIL':score>=3?'🟠 SUSPICIOUS EMAIL':'🟢 EMAIL LOOKS NORMAL';
+document.getElementById('emailResult').innerText=result+' ('+score+'/10)';
+document.getElementById('emailReason').innerText=reasons.filter(Boolean).length?reasons.filter(Boolean).join(' - '):'Format normal. Check spelling of company domain.';
+saveHistory('EMAIL '+score+': '+t);
 }</script>
 </body>
 </html>
