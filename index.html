@@ -269,6 +269,31 @@ let result=score>=6?'🔴 DANGER EMAIL':score>=3?'🟠 SUSPICIOUS EMAIL':'🟢 E
 document.getElementById('emailResult').innerText=result+' ('+score+'/10)';
 document.getElementById('emailReason').innerText=reasons.filter(Boolean).length?reasons.filter(Boolean).join(' - '):'Format normal. Check spelling of company domain.';
 saveHistory('EMAIL '+score+': '+t);
+}function checkJob(){
+let t=document.getElementById('jobText').value.trim().toLowerCase();
+let score=0;let reasons=[];
+function hit(words,points,reason){
+for(let w of words){if(t.includes(w)){score+=points;reasons.push(reason);break;}}
+}
+if(!t){document.getElementById('jobResult').innerText='PASTE JOB AD FIRST';return;}
+hit(['registration fee','training fee','pay first','lipa kwanza','tuma pesa'],3,'1 Pay before job');
+hit(['no experience','bila experience','anyone can'],1,'2 Too easy');
+hit(['earn 5000 daily','earn daily','pesa kila siku','10000 per day'],3,'3 Unreal daily pay');
+hit(['whatsapp only','chat whatsapp','dm whatsapp'],1,'4 WhatsApp only, no office');
+hit(['urgent','haraka','slots remaining','nafasi chache'],1,'5 Pressure hurry');
+hit(['work from home','fanya nyumbani','phone only'],1,'6 Phone only job');
+hit(['guaranteed','hakika','100% sure'],2,'7 Guaranteed money');
+hit(['send id','tuma id','send pin','otp'],3,'8 Asking ID or PIN');
+hit(['crypto','forex','investment','wekeza'],2,'9 Investment disguised as job');
+hit(['part time','online job','typing job','data entry'],1,'10 Common fake job type');
+if(!t.includes('company')&&!t.includes('kampuni')&&!t.includes('ltd')){score+=1;reasons.push('11 No company name');}
+if(t.includes('gmail.com')){score+=1;reasons.push('12 Gmail not company email');}
+hit(['free training','free laptop','zawadi'],1,'13 Free gift bait');
+if(score>10)score=10;
+let result=score>=6?'🔴 DANGER JOB AD':score>=3?'🟠 SUSPICIOUS JOB AD':'🟢 JOB AD LOOKS NORMAL';
+document.getElementById('jobResult').innerText=result+' ('+score+'/10)';
+document.getElementById('jobReason').innerText=reasons.length?reasons.join(' - '):'No danger signs. Verify company office before paying anything.';
+saveHistory('JOB '+score+': '+t.slice(0,60));
 }</script>
 </body>
 </html>
