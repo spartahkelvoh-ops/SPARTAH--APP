@@ -294,6 +294,21 @@ let result=score>=6?'🔴 DANGER JOB AD':score>=3?'🟠 SUSPICIOUS JOB AD':'🟢
 document.getElementById('jobResult').innerText=result+' ('+score+'/10)';
 document.getElementById('jobReason').innerText=reasons.length?reasons.join(' - '):'No danger signs. Verify company office before paying anything.';
 saveHistory('JOB '+score+': '+t.slice(0,60));
-}</script>
+}function shareReport(){
+let h=localStorage.getItem('spartahHistory')||'No checks yet';
+let text='🛡️ SPARTAH SCAM CHECK REPORT\n'+h;
+window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');
+}
+function clearHistory(){
+localStorage.removeItem('spartahHistory');
+let box=document.getElementById('historyBox');
+if(box)box.innerText='History cleared.';
+alert('History cleared');
+}
+function loadHistory(){
+let box=document.getElementById('historyBox');
+if(box)box.innerText=localStorage.getItem('spartahHistory')||'No checks yet';
+}
+window.onload=function(){loadHistory();};</script>
 </body>
 </html>
