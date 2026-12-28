@@ -221,6 +221,29 @@ let result=score>=6?'🔴 DANGER LINK: DO NOT OPEN':score>=3?'🟠 SUSPICIOUS LI
 document.getElementById('linkResult').innerText=result+' ('+score+'/10)';
 document.getElementById('linkReason').innerText=reasons.length?reasons.join(' - '):'No danger signs. Still check spelling of site.';
 saveHistory('LINK '+score+': '+t.slice(0,60));
+}function checkNum(){
+let t=document.getElementById('numText').value.trim().replace(/\s/g,'');
+let score=0;let reasons=[];
+function hit(words,points,reason){
+for(let w of words){if(t.includes(w)){score+=points;reasons.push(reason);break;}}
+}
+if(!t){document.getElementById('numResult').innerText='ENTER NUMBER FIRST';return;}
+if(!/^\+?\d+$/.test(t)){score+=2;reasons.push('1 Letters or symbols in number');}
+let d=t.replace(/\D/g,'');
+if(d.length<9||d.length>13){score+=2;reasons.push('2 Wrong length');}
+if(d.startsWith('254')&&d.length!=12){score+=2;reasons.push('3 Kenya code wrong length');}
+if(d.startsWith('0')&&d.length!=10){score+=2;reasons.push('4 Local number wrong length');}
+if(!d.startsWith('254')&&!d.startsWith('0')&&!d.startsWith('255')&&!d.startsWith('256')){score+=1;reasons.push('5 Foreign number');}
+hit(['234','44','91','92','880'],1,'6 High scam country code');
+if(/^(\d)\1+$/.test(d)){score+=3;reasons.push('7 Same digit repeated');}
+if(d.includes('123456')||d.includes('654321')){score+=2;reasons.push('8 Fake sequence');}
+if(d.includes('0000')||d.includes('1111')||d.includes('9999')){score+=1;reasons.push('9 Repeated block');}
+if(d.startsWith('2547')||d.startsWith('07')||d.startsWith('2541')||d.startsWith('01')){}else if(d.startsWith('254')||d.startsWith('0')){score+=2;reasons.push('10 Not valid Kenya mobile start');}
+if(score>10)score=10;
+let result=score>=6?'🔴 DANGER NUMBER':score>=3?'🟠 SUSPICIOUS NUMBER':'🟢 NUMBER LOOKS NORMAL';
+document.getElementById('numResult').innerText=result+' ('+score+'/10)';
+document.getElementById('numReason').innerText=reasons.length?reasons.join(' - '):'Format normal. Still verify caller identity, never send PIN.';
+saveHistory('NUMBER '+score+': '+t);
 }</script>
 </body>
 </html>
