@@ -147,7 +147,48 @@ saveHistory('VOICE '+score+': '+t.slice(0,60));
 function reportScam(){
 document.getElementById('reportResult').innerText='✅ Reported in SPARTAH history. Also report number to Safaricom 333.';
 }
-document.getElementById('history').innerHTML=localStorage.getItem('spartahHistory')||'No history yet';
+document.getElementById('history').innerHTML=localStorage.getItem('spartahHistory')||'No history yet';function checkMsg(){
+let t=document.getElementById('msgText').value.toLowerCase();
+let score=0;let reasons=[];
+function hit(words,points,reason){
+for(let w of words){if(t.includes(w)){score+=points;reasons.push(reason);break;}}
+}
+hit(['haraka','sasa hivi','immediately','urgent','now'],1,'1 Urgent');
+hit(['tuma pesa','send money','tuma kwa','lipa','pay'],2,'2 Money request');
+hit(['umeshinda','you won','zawadi','prize','winner'],2,'3 Fake prize');
+hit(['pin','otp','password','verification code','code yako'],3,'4 PIN/OTP');
+hit(['http','www.','.xyz','.top','bit.ly','tinyurl'],1,'5 Link');
+hit(['usiseme','keep secret','siri','dont tell'],2,'6 Secrecy');
+hit(['itafungwa','blocked','suspended','imefungwa','closed'],2,'7 Threat');
+hit(['safaricom','mpesa','m-pesa','equity','kcb','bank'],1,'8 Impersonation');
+hit(['loan','mkopo','free money','bila malipo'],1,'9 Too good');
+hit(['send now','act now','leo tu','today only'],2,'10 Send now');
+hit(['ndugu yako','your brother','your sister','mama yako','ajali','accident','hospitali'],2,'11 Family emergency');
+hit(['nimekosea','sent by mistake','wrong number','rudisha','reverse'],2,'12 Wrong send trick');
+hit(['investment','wekeza','profit','faida kubwa','double money'],2,'13 Investment scam');
+hit(['job','kazi','ajira','work from home','salary'],1,'14 Job scam');
+hit(['crypto','bitcoin','forex','trading'],1,'15 Crypto bait');
+hit(['click','bonyeza','tap here','fungua link'],1,'16 Click bait');
+hit(['confirm','thibitisha','verify account','update account'],1,'17 Verify trick');
+hit(['fee','ada','processing fee','activation fee'],2,'18 Fee first');
+hit(['gift card','airtime','voucher','scratch card'],2,'19 Gift card');
+hit(['polisi','police','court','mahakama','arrest'],2,'20 Authority fear');
+hit(['mungu','pastor','church','kanisa','sadaka haraka'],1,'21 Faith pressure');
+hit(['love','nakupenda','darling','sweetheart'],1,'22 Romance');
+hit(['nude','video yako','photo yako','leak'],2,'23 Blackmail');
+hit(['simu imeharibika','new number','namba mpya','this is my new'],2,'24 New number');
+hit(['boss','manager','ceo','director'],1,'25 Boss impersonation');
+if((t.match(/!/g)||[]).length>=3){score+=1;reasons.push('26 Many !!!');}
+if(t.length>0&&t===t.toUpperCase()&&t.length>20){score+=1;reasons.push('27 ALL CAPS shouting');}
+if(/\b07\d{8}\b/.test(t)||/\b01\d{8}\b/.test(t)){score+=1;reasons.push('28 Phone number inside');}
+if(/\b\d{4,6}\b/.test(t)&&t.includes('code')){score+=2;reasons.push('29 Code number');}
+if(score>10)score=10;
+let result=!t.trim()?'WRITE MESSAGE FIRST':score>=6?'🔴 DANGER: SCAM LIKELY':score>=3?'🟠 SUSPICIOUS: BE CAREFUL':'🟢 LOOKS SAFE';
+document.getElementById('msgResult').innerText=result+' ('+score+'/10)';
+document.getElementById('msgReason').innerText=reasons.length?reasons.join(' - '):'No scam signs. Still verify sender.';
+saveHistory('MSG '+score+': '+t.slice(0,60));
+}
+
 </script>
 </body>
 </html>
